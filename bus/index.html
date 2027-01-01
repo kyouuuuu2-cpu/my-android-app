@@ -7,203 +7,177 @@
 <meta name="theme-color" content="#dbe8de" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13211a" media="(prefers-color-scheme: dark)">
 <title>お店までのバス</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="お店バス">
 <style>
   :root {
     color-scheme: light dark;
-    --ground:#dbe8de; --panel:#f8fbf8; --ink:#14291d; --muted:#4c6355; --line:#b7cabd; --green:#1a6844; --on-green:#fff;
+    --body:#dbe8de; --paper:#f8fbf8; --ink:#12261b; --muted:#476051; --line:#afc6b5;
+    --band:#17603f; --on-band:#fff; --link:#17603f; --sign:#0c1712; --on-sign:#f3f8f4; --on-sign-2:#a9c0b2;
     --orange:#c2521f; --blue:#1268ad; --walk:#6d8375;
     --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s;
   }
   @media (prefers-color-scheme: dark) { :root {
-    --ground:#13211a; --panel:#1c2d24; --ink:#e7f0ea; --muted:#a3b8ab; --line:#385043; --green:#7fcfa3; --on-green:#0e2418;
-    --orange:#c9592a; --blue:#1f78c1; --walk:#8ba295;
+    --body:#13211a; --paper:#1c2d24; --ink:#e7f0ea; --muted:#a3b8ab; --line:#385043;
+    --band:#7fcfa3; --on-band:#0e2418; --link:#86d3a8; --sign:#060c09; --orange:#c9592a; --blue:#1f78c1; --walk:#8ba295;
   } }
   @media (prefers-reduced-motion: reduce) { :root { --t-in:.01s; } }
   html.still *, html.still *::before, html.still *::after { transition:none!important; animation:none!important; }
   *, *::before, *::after { box-sizing:border-box; }
   [hidden] { display:none!important; }
-  body { margin:0; background:var(--ground); color:var(--ink);
+  body { margin:0; background:var(--body); color:var(--ink);
     font:15px/1.4 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    padding:0 max(10px, env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px)); }
+    padding-bottom:calc(24px + env(safe-area-inset-bottom,0px)); }
+  .in { max-width:460px; margin-inline:auto;
+    padding-inline:max(10px, env(safe-area-inset-left,0px)) max(10px, env(safe-area-inset-right,0px)); }
 
-  header { position:sticky; top:0; z-index:5; background:var(--ground); padding-top:env(safe-area-inset-top,0px); }
-  .bar { display:flex; align-items:center; gap:8px; padding:8px 2px; }
-  .bar, .tray, main, .note { max-width:460px; margin-inline:auto; }
+  header { position:sticky; top:0; z-index:5; background:var(--body); padding-top:env(safe-area-inset-top,0px); }
+  .bar { display:flex; align-items:center; gap:8px; padding-block:8px; }
   h1 { flex:1; margin:0; font-size:20px; font-weight:800; letter-spacing:.02em; }
-  button { font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:0 14px; border-radius:8px; cursor:pointer;
-    border:1px solid var(--line); background:var(--panel); color:var(--ink);
-    touch-action:manipulation; -webkit-tap-highlight-color:transparent;
-    transition:transform var(--t-fb), background-color var(--t-fb), color var(--t-fb); }
-  button.primary { background:var(--green); border-color:var(--green); color:var(--on-green); min-width:92px; }
-  button[aria-expanded="true"], button[aria-pressed="true"] { background:var(--ink); color:var(--ground); }
+  button { font:inherit; font-size:15px; font-weight:700; min-height:44px; padding:0 14px; border-radius:8px; cursor:pointer;
+    border:0; background:var(--band); color:var(--on-band);
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform var(--t-fb), background-color var(--t-fb); }
   @media (prefers-reduced-motion: no-preference) { button:active { transform:scale(.96); } }
-  :focus-visible { outline:3px solid var(--green); outline-offset:2px; }
-
-  .tray { font-size:13px; color:var(--muted); }
-  .tray-in { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding-bottom:8px; }
-  .tray-in button { min-width:44px; }
-  .tray-in > :last-child { margin-left:auto; }
-  output { font-variant-numeric:tabular-nums; min-width:3em; text-align:center; }
+  :focus-visible { outline:3px solid var(--link); outline-offset:2px; }
 
   main { display:grid; gap:12px; }
-  .route { background:var(--panel); border-radius:14px; padding:12px 10px 10px; }
+  section { background:var(--paper); border-radius:14px; padding:12px 10px 10px; }
   h2 { margin:0 0 6px; padding-left:2px; font-size:16px; font-weight:800; }
 
   /* 路線図：左の線が、乗るバスの系統色で停留所どうしをつなぐ */
   ol { list-style:none; margin:0; padding:0; }
-  li { --rail:var(--blue); position:relative; padding:0 0 12px 26px; }
+  li { --rail:var(--blue); position:relative; padding:0 0 10px 26px; }
   li[data-color="orange"] { --rail:var(--orange); }
   li::before { content:""; position:absolute; left:5px; top:22px; bottom:-22px; width:6px; background:var(--rail); }
   li.walk::before { background:radial-gradient(circle, var(--walk) 2.5px, transparent 3px) center top/6px 11px repeat-y; }
   li:last-child { padding-bottom:0; }
   li:last-child::before { display:none; }
   li::after { content:""; position:absolute; left:0; top:14px; width:16px; height:16px; border-radius:50%;
-    background:var(--panel); border:4px solid var(--ink); }
+    background:var(--paper); border:4px solid var(--ink); }
   .stop { display:flex; align-items:center; gap:8px; min-height:44px; }
   .stop b { font-size:17px; }
   .stop span { color:var(--muted); font-size:13px; }
-  .stop a { margin-left:auto; padding:12px 0; color:var(--green); font-size:13px; white-space:nowrap; }
-  .ride { display:flex; align-items:center; gap:8px; padding-bottom:7px; font-size:14px; }
-  .sign { background:var(--rail); color:#fff; border-radius:4px; padding:0 8px; line-height:28px; white-space:nowrap;
-    font-family:"Avenir Next Condensed","Helvetica Neue","Hiragino Sans","Noto Sans JP",sans-serif; font-size:21px; font-weight:700; }
-  .rows-in { display:flex; align-items:center; gap:6px; padding-bottom:8px; font-size:13px; color:var(--muted); }
-  .rows-in button { min-width:44px; }
+  .stop a { margin-left:auto; padding:12px 0; color:var(--link); font-size:13px; white-space:nowrap; }
 
-  /* 公式ページは幅370pxで組んで縮小するので、端末の幅が変わっても切り取り位置はずれない */
-  .board { position:relative; height:calc(var(--h) * var(--s,1)); overflow:hidden; background:#000; border-radius:4px;
-    contain:layout paint; transition:height var(--t-in) var(--e-ui); }
-  .board iframe { position:absolute; left:0; top:0; border:0; width:370px; height:700px; transform-origin:0 0;
-    transform:scale(var(--s,1)) translate(-12px, calc(-1 * var(--top))); transition:opacity var(--t-in) var(--e-ui); }
-  .full .board iframe { transform:scale(var(--s,1)) translateX(-12px); }
-  .board p { position:absolute; inset:0; margin:0; padding:0 12px; display:grid; place-items:center; text-align:center; color:#cfe0d5; font-size:13px; }
-  .board.loading iframe { opacity:0; }
-  .note { color:var(--muted); font-size:12px; margin-block:10px 0; padding-inline:2px; }
+  /* 1本の乗車：系統番号と方面はこのページの表示、バスの位置だけ公式ページの1行を重ねる */
+  .ride { background:var(--sign); color:var(--on-sign); border-radius:6px; overflow:hidden; }
+  .dest { display:flex; align-items:stretch; }
+  .no { background:var(--rail); color:#fff; padding:0 12px; line-height:40px; white-space:nowrap;
+    font-family:"Avenir Next Condensed","Helvetica Neue","Hiragino Sans","Noto Sans JP",sans-serif; font-size:27px; font-weight:700; }
+  .dest p { margin:0; align-self:center; padding:0 12px; font-size:16px; font-weight:700; }
+  .live { position:relative; height:calc(var(--h) * var(--s,1)); margin:6px 8px 8px; overflow:hidden; background:var(--sign); contain:layout paint; }
+  /* 黒い地は screen 合成で消え、バスの絵だけが板に残る。操作は受けないので、上をなぞってもページが動く */
+  .live iframe { position:absolute; left:0; top:0; border:0; width:370px; height:700px; pointer-events:none; mix-blend-mode:screen;
+    transform-origin:0 0; transform:scale(var(--s,1)) translate(-80px, calc(-1 * var(--top))); transition:opacity var(--t-in) var(--e-ui); }
+  .live p { position:absolute; inset:0; margin:0; display:grid; place-items:center; text-align:center; color:var(--on-sign-2); font-size:13px; }
+  .live.loading iframe { opacity:0; }
+
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin:18px 0 0; padding:0; list-style:none; font-size:13px; }
+  .key { display:flex; align-items:center; gap:6px; }
+  .key::before { content:""; width:16px; height:11px; border-radius:3px; background:var(--c); }
+  .note { color:var(--muted); font-size:13px; margin:8px 0 0; }
+  details { margin-top:8px; font-size:13px; color:var(--muted); }
+  summary { min-height:44px; display:flex; align-items:center; width:max-content; cursor:pointer; color:var(--link); text-decoration:underline; }
+  .tray { display:flex; align-items:center; gap:8px; }
+  .tray button { min-width:48px; background:var(--paper); color:var(--ink); border:1px solid var(--line); }
+  output { font-variant-numeric:tabular-nums; min-width:3em; text-align:center; }
 
   @media (min-width:860px) {
-    .bar, .tray, main, .note { max-width:900px; }
+    .in { max-width:900px; }
     main { grid-template-columns:1fr 1fr; align-items:start; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="bar">
-    <h1>お店までのバス</h1>
-    <button id="adjBtn" aria-expanded="false" aria-controls="tray">調整</button>
-    <button id="reload" class="primary">全部更新</button>
+<header><div class="bar in">
+  <h1>お店までのバス</h1>
+  <button id="reload">全部更新</button>
+</div></header>
+<main id="list" class="in"></main>
+<footer class="in">
+  <div class="legend" role="group" aria-label="バスの色と混み具合">
+    <span class="key" style="--c:#4fc3ff">空席あり</span><span class="key" style="--c:#00a67c">ゆったり立てる</span>
+    <span class="key" style="--c:#ffbe00">混雑</span><span class="key" style="--c:#ff4a00">大変混雑</span>
   </div>
-  <div id="tray" class="tray" hidden><div class="tray-in">
-    切り取り位置
-    <button data-top="-5" aria-label="切り取り位置を上へ">↑</button>
-    <output id="topVal"></output>
-    <button data-top="5" aria-label="切り取り位置を下へ">↓</button>
-    <button id="fullBtn" aria-pressed="false">全体表示</button>
-  </div></div>
-</header>
-<main id="list"></main>
-<p class="note">表示が暗いときは、6停留所以内に近づいているバスがありません。</p>
-<p class="note">接近情報は30秒ごとに自動で更新されます。表示がずれたら「調整」で切り取り位置と行数を合わせてください。設定はこの端末に保存されます。</p>
+  <p class="note">バスの数字は何停留所前にいるかです。バスの行が暗いときは、6停留所以内に近づいているバスがありません。30秒ごとに自動で更新されます。</p>
+  <details>
+    <summary>バスの行がずれているとき</summary>
+    <div class="tray">
+      <button data-top="-2" aria-label="表示する位置を上へ">↑</button>
+      <output id="topVal"></output>
+      <button data-top="2" aria-label="表示する位置を下へ">↓</button>
+      <button id="topReset">元に戻す</button>
+    </div>
+  </details>
+</footer>
 
 <script>
-/* lines の値は公式サイトの停留所検索 → 系統選択画面にあるチェックボックスの value をそのまま写したもの
-   （行先コード;系統キー:のりばキー:通過順,…）。ダイヤ改正で変わったら写し直す。 */
+/* line の値は公式サイトの停留所検索 → 系統選択画面にあるチェックボックスの value をそのまま写したもの
+   （行先コード;系統キー:のりばキー:通過順,…）。205は「九条車庫」行きと「京都駅まで」の系統キーを1行にまとめてある。ダイヤ改正で変わったら写し直す。 */
 const ROUTES = [
   { title: "七条堀川でのりかえ", steps: [
-    { id: "205", stop: "西大路七条", pole: "Bのりば", sign: "205", color: "orange", toward: "京都駅方面", lines: [
-      "205010006;10015:28814:15,10026:28814:22,9991:28814:48,10024:28814:22",
-      "205010009;10014:28814:14,9992:28814:44,10013:28814:22" ] },
-    { id: "9", stop: "七条堀川", pole: "Fのりば", sign: "9", color: "blue", toward: "西賀茂車庫方面", lines: [
-      "009020001;10509:28704:3" ] },
+    { stop: "西大路七条", pole: "Bのりば", sign: "205", color: "orange", toward: "京都駅方面", line:
+      "205010006;10015:28814:15,10026:28814:22,9991:28814:48,10024:28814:22,10014:28814:14,9992:28814:44,10013:28814:22" },
+    { stop: "七条堀川", pole: "Fのりば", sign: "9", color: "blue", toward: "西賀茂車庫方面", line:
+      "009020001;10509:28704:3" },
     { stop: "堀川御池", text: "降りる" } ] },
   { title: "四条大宮から歩く", steps: [
-    { id: "13", stop: "西大路七条", pole: "Eのりば", sign: "13・特13", color: "blue", toward: "四条烏丸方面", lines: [
-      "013013T01;10511:28818:16,9791:28818:34,9789:28818:17,9788:28818:37" ] },
+    { stop: "西大路七条", pole: "Eのりば", sign: "13・特13", color: "blue", toward: "四条烏丸方面", line:
+      "013013T01;10511:28818:16,9791:28818:34,9789:28818:17,9788:28818:37" },
     { stop: "四条大宮", text: "降りて徒歩13分", walk: true },
     { stop: "お店" } ] },
 ];
 
 const BASE = "https://kyotocity.bus-navigation.jp/wgsys/wgs_kyt/approachGuidance.htm?";
-function approachUrl({ stop, lines }) {
-  const parsed = lines.map(v => {
-    const [dest, keys] = v.split(";");
-    return { dest, keys: keys.split(",").map(k => k.split(":")) };
-  });
-  const col = i => parsed.map(l => l.keys.map(k => k[i]).join(",")).join("_");
+function approachUrl({ stop, line }) {
+  const [dest, list] = line.split(";");
+  const keys = list.split(",").map(k => k.split(":"));
+  const col = i => keys.map(k => k[i]).join(",");
   return BASE + new URLSearchParams({
     tabName: "approachGuidance", from: stop, fromType: 1, to: "", toType: "", locale: "ja", bsid: 1,
     mapFlag: false, existYn: "N", lineSelected: "", targetTabName: "busStopSearchTab", busStopName: stop,
     routeKeys: col(0), fromSignpoleStringKey: col(1), fromDisplayPassNo: col(2), toDisplayPassNo: "",
-    routeKeynum: lines.length, destinationCd: parsed.map(l => l.dest).join(","),
+    routeKeynum: 1, destinationCd: dest,
     autoRefreshTime: 30, vehicleScrollPosition: 0, routeSelectNo: 0,
   });
 }
 
-const ROW = 96, FULL = 700, SHOWN_W = 346;   // 公式ページの1系統の高さ・全体の高さ・左右の余白を除いた幅(px)
+/* 幅370pxで組んだ公式ページのうち、バスの行だけを見せる：左80px、上281px、幅278px、高さ47px */
+const TOP = 281, STRIP_W = 278, STRIP_H = 47;
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-let cfg = { top: 230, rows: {} };
-try { Object.assign(cfg, JSON.parse(localStorage.getItem("busCfg2") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("busCfg2", JSON.stringify(cfg)); } catch (e) {} };
+root.style.setProperty("--h", STRIP_H + "px");
+let top_ = TOP;
+try { top_ = Number(localStorage.getItem("busStripTop")) || TOP; } catch (e) {}
 
-/* 小さな欄の開閉。途中で押し直しても、今の高さから続けて動く */
-const calm = () => root.classList.contains("still") || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches;
-function reveal(el, show) {
-  const h0 = el.hidden ? 0 : el.getBoundingClientRect().height, o0 = el.hidden ? 0 : +getComputedStyle(el).opacity;
-  if (el._rv) { el._rv.cancel(); el._rv = null; }
-  if (calm() || (!show && el.hidden)) { el.hidden = !show; el.style.overflow = ""; return; }
-  el.hidden = false; el.style.overflow = "hidden";
-  const H = el.getBoundingClientRect().height;
-  const a = el.animate([{ height: h0 + "px", opacity: o0 }, { height: (show ? H : 0) + "px", opacity: show ? 1 : 0 }],
-    { duration: show ? 360 : 220, easing: "cubic-bezier(.3,.75,.1,1)", fill: "forwards" });
-  el._rv = a;
-  a.onfinish = () => { if (el._rv !== a) return; el._rv = null; el.hidden = !show; el.style.overflow = ""; a.cancel(); };
-}
+const lives = [];
+const fit = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty("--s", e.contentRect.width / STRIP_W)));
 
-let full = false;
-const boards = [];
-const fit = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty("--s", e.contentRect.width / SHOWN_W)));
-
-function makeBoard(li, step) {
+function addRide(li, step) {
   const url = approachUrl(step);
-  li.insertAdjacentHTML("beforeend", `
-    <div class="ride"><span class="sign">${step.sign}</span>${step.toward}</div>
-    <div class="rows" hidden><div class="rows-in">行数
-      <button data-d="-1" aria-label="${step.sign}の行を減らす">−</button><output></output>
-      <button data-d="1" aria-label="${step.sign}の行を増やす">＋</button></div></div>
-    <div class="board"><p role="status"></p><iframe title="${step.stop} ${step.sign}の接近情報"></iframe></div>`);
-  li.querySelector(".stop").insertAdjacentHTML("beforeend", `<a target="_blank" rel="noopener" aria-label="${step.stop} ${step.sign}の公式ページを開く">公式ページ</a>`);
+  li.querySelector(".stop").insertAdjacentHTML("beforeend",
+    `<a target="_blank" rel="noopener" aria-label="${step.stop} ${step.sign}の公式ページを開く">公式ページ</a>`);
   li.querySelector("a").href = url;
-  const el = li.querySelector(".board"), f = el.querySelector("iframe"), msg = el.querySelector("p");
-  const rows = li.querySelector(".rows"), out = rows.querySelector("output");
+  li.insertAdjacentHTML("beforeend", `<div class="ride">
+    <div class="dest"><span class="no">${step.sign}</span><p>${step.toward}</p></div>
+    <div class="live"><p role="status"></p><iframe tabindex="-1" title="${step.stop} ${step.sign}の接近情報"></iframe></div></div>`);
+  const el = li.querySelector(".live"), f = el.querySelector("iframe"), msg = el.querySelector("p");
   let slow;
-  const b = {
-    rows,
-    size() {
-      const n = cfg.rows[step.id] ?? step.lines.length;
-      out.textContent = n;
-      el.style.setProperty("--h", (full ? FULL : n * ROW) + "px");
-    },
-    load() {
-      el.classList.add("loading");
-      msg.textContent = "読み込み中";
-      clearTimeout(slow);
-      slow = setTimeout(() => { msg.textContent = "時間がかかっています。電波を確認して「全部更新」を押してください。"; }, 12000);
-      f.src = url;
-    },
-  };
   f.onload = () => { clearTimeout(slow); msg.textContent = ""; el.classList.remove("loading"); };
-  rows.onclick = e => {
-    const d = e.target.closest("[data-d]")?.dataset.d;
-    if (!d) return;
-    cfg.rows[step.id] = Math.min(7, Math.max(1, (cfg.rows[step.id] ?? step.lines.length) + Number(d)));
-    save(); b.size();
-  };
-  b.size(); fit.observe(el); boards.push(b);
+  fit.observe(el);
+  lives.push(() => {
+    el.classList.add("loading");
+    msg.textContent = "読み込み中";
+    clearTimeout(slow);
+    slow = setTimeout(() => { msg.textContent = "時間がかかっています。電波を確認して「全部更新」を押してください。"; }, 12000);
+    f.src = url;
+  });
 }
 
 ROUTES.forEach(r => {
   const sec = document.createElement("section");
-  sec.className = "route";
   sec.innerHTML = `<h2>${r.title}</h2><ol></ol>`;
   r.steps.forEach(s => {
     const li = document.createElement("li");
@@ -211,35 +185,24 @@ ROUTES.forEach(r => {
     if (s.color) li.dataset.color = s.color;
     if (s.walk) li.className = "walk";
     sec.querySelector("ol").append(li);
-    if (s.lines) makeBoard(li, s);
+    if (s.line) addRide(li, s);
   });
   $("list").append(sec);
 });
 
-function applyTop() {
-  root.style.setProperty("--top", cfg.top + "px");
-  $("topVal").textContent = cfg.top + "px";
+function setTop(v) {
+  top_ = Math.max(0, v);
+  root.style.setProperty("--top", top_ + "px");
+  $("topVal").textContent = (top_ - TOP) + "px";
 }
-applyTop();
-$("tray").onclick = e => {
-  const d = e.target.closest("[data-top]")?.dataset.top;
-  if (d) { cfg.top = Math.max(0, cfg.top + Number(d)); save(); applyTop(); }
-};
-$("adjBtn").onclick = () => {
-  const open = $("adjBtn").getAttribute("aria-expanded") !== "true";
-  $("adjBtn").setAttribute("aria-expanded", open);
-  reveal($("tray"), open);
-  boards.forEach(b => reveal(b.rows, open));
-};
-$("fullBtn").onclick = () => {
-  full = !full;
-  $("fullBtn").setAttribute("aria-pressed", full);
-  document.body.classList.toggle("full", full);
-  boards.forEach(b => b.size());
-};
-$("reload").onclick = () => boards.forEach(b => b.load());
+const moveTop = v => { setTop(v); try { localStorage.setItem("busStripTop", top_); } catch (e) {} };
+setTop(top_);
+document.querySelectorAll("[data-top]").forEach(b => b.onclick = () => moveTop(top_ + Number(b.dataset.top)));
+$("topReset").onclick = () => moveTop(TOP);
 
-boards.forEach(b => b.load());
+const loadAll = () => lives.forEach(load => load());
+$("reload").onclick = loadAll;
+loadAll();
 /* 最初の表示が終わるまでは動かさない */
 const ready = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("still")));
 addEventListener("load", ready);
